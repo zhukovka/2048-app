@@ -210,7 +210,7 @@
               inset -4px -4px 2px rgba(0, 0, 0, 0.08);
 }
 
-/* ─── Game Over overlay ──────────────────────────────────── */
+/* ─── Overlays ───────────────────────────────────────────── */
 
 .game-overlay {
   position: absolute;
@@ -242,6 +242,10 @@
   transition: opacity 0.15s;
 }
 .btn-overlay:hover { opacity: 0.88; }
+
+.game-overlay--won {
+  background: rgba(237, 207, 114, 0.92);
+}
 
 /* ─── Footer ─────────────────────────────────────────────── */
 

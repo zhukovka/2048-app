@@ -6,20 +6,20 @@ import './App.css'
 
 type AppState = {
   current: GameState
-  prev: GameState | null
+  history: GameState[]
 }
 
 function App() {
   const [app, setApp] = useState<AppState>(() => ({
     current: initGame(),
-    prev: null,
+    history: [],
   }))
 
   const handleMove = useCallback((dir: Direction) => {
     setApp(s => {
       const next = move(s.current, dir)
       if (next === s.current) return s
-      return { current: next, prev: s.current }
+      return { current: next, history: [...s.history, s.current] }
     })
   }, [])
 
@@ -53,14 +53,17 @@ function App() {
     setTouchStart(null)
   }
 
-  const { current: game, prev } = app
-  const canUndo = prev !== null
+  const { current: game, history } = app
+  const canUndo = history.length > 0
 
   const handleNewGame = () =>
-    setApp(s => ({ current: initGame(s.current.best), prev: null }))
+    setApp(s => ({ current: initGame(s.current.best), history: [] }))
 
   const handleUndo = () =>
-    setApp(s => s.prev ? { current: s.prev, prev: null } : s)
+    setApp(s => {
+      if (s.history.length === 0) return s
+      return { current: s.history[s.history.length - 1], history: s.history.slice(0, -1) }
+    })
 
   return (
     <div className="game-page">

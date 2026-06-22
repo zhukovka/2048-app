@@ -33,7 +33,6 @@ npm run test     # run tests once
 
 ## Known limitations & future improvements
 
-- **Won overlay** — the `won` flag is tracked in `GameState` but there is no UI overlay for it yet; only `game.over` triggers an overlay. A "You win! Keep going?" screen would need to be wired up.
 - **Score persistence** — the best score resets on page refresh. Persisting it to `localStorage` would be a small addition.
 - **Tile animations** — tiles appear and merge without motion. CSS transitions keyed on tile identity (rather than grid position) would require tracking tile IDs across moves.
 - **Accessibility** — keyboard navigation works, but the board has no live-region announcements for screen readers.

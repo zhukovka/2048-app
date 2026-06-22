@@ -33,6 +33,6 @@ npm run test     # run tests once
 
 ## Known limitations & future improvements
 
-- **Score persistence** — the best score resets on page refresh. Persisting it to `localStorage` would be a small addition.
+- **DB persistence** — the entire game state (grid, score, undo history) is in memory only and is lost on page refresh. Planned approach: persist `AppState` to a database (e.g. a `game_sessions` row with `current` and `history` as JSON), keyed by user or anonymous session ID, when the user implicitly saves their session (e.g. clicking `Save` button) rather than on every move; restore on load and keep a separate `best_score` per user. `initGame(existingBest)` already models threading persisted values back into a fresh game.
 - **Tile animations** — tiles appear and merge without motion. CSS transitions keyed on tile identity (rather than grid position) would require tracking tile IDs across moves.
-- **Accessibility** — keyboard navigation works, but the board has no live-region announcements for screen readers.
+- **Accessibility** — keyboard navigation works, but the board has no ARIA live-region announcements, so screen readers cannot report score changes or tile merges.

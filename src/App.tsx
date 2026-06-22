@@ -2,6 +2,7 @@ import { useEffect, useCallback } from 'react'
 import { useState } from 'react'
 import type { GameState, Direction } from './game'
 import { initGame, move } from './game'
+import logoSrc from './assets/Logo.svg'
 import './App.css'
 
 type AppState = {
@@ -68,9 +69,8 @@ function App() {
   return (
     <div className="game-page">
       <header className="game-header">
-        <div className="logo" aria-label="Bluedot 2048">
-          <span className="logo-brand">bluedot</span>
-          <span className="logo-title">2048</span>
+        <div className="logo">
+          <img src={logoSrc} alt="Bluedot 2048" className="logo-image" />
         </div>
 
         <div className="score-group">

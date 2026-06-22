@@ -19,21 +19,12 @@
 
 /* Logo */
 .logo {
-  display: flex;
-  flex-direction: column;
-  line-height: 1;
-  color: #795f3b;
-  gap: 1px;
+  flex-shrink: 0;
 }
-.logo-brand {
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
-.logo-title {
-  font-size: 32px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+.logo-image {
+  display: block;
+  height: 44px;
+  width: auto;
 }
 
 /* Score */
@@ -301,7 +292,7 @@
     padding: 20px 16px 16px;
     gap: 12px;
   }
-  .logo-title { font-size: 24px; }
+  .logo-image { height: 36px; }
   .score-box { padding: 10px 14px; min-width: 68px; }
   .score-value { font-size: 16px; }
   .btn-new-game { padding: 8px 12px; font-size: 13px; }

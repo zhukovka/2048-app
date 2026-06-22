@@ -1,121 +1,138 @@
+import { useEffect, useCallback } from 'react'
 import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import type { GameState, Direction } from './game'
+import { initGame, move } from './game'
 import './App.css'
 
+type AppState = {
+  current: GameState
+  prev: GameState | null
+}
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [app, setApp] = useState<AppState>(() => ({
+    current: initGame(),
+    prev: null,
+  }))
+
+  const handleMove = useCallback((dir: Direction) => {
+    setApp(s => {
+      const next = move(s.current, dir)
+      if (next === s.current) return s
+      return { current: next, prev: s.current }
+    })
+  }, [])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const map: Record<string, Direction> = {
+        ArrowLeft: 'left', ArrowRight: 'right',
+        ArrowUp: 'up', ArrowDown: 'down',
+      }
+      const dir = map[e.key]
+      if (dir) { e.preventDefault(); handleMove(dir) }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [handleMove])
+
+  const [touchStart, setTouchStart] = useState<[number, number] | null>(null)
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0]
+    setTouchStart([t.clientX, t.clientY])
+  }
+
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (!touchStart) return
+    const t = e.changedTouches[0]
+    const dx = t.clientX - touchStart[0]
+    const dy = t.clientY - touchStart[1]
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return
+    handleMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'))
+    setTouchStart(null)
+  }
+
+  const { current: game, prev } = app
+  const canUndo = prev !== null
+
+  const handleNewGame = () =>
+    setApp(s => ({ current: initGame(s.current.best), prev: null }))
+
+  const handleUndo = () =>
+    setApp(s => s.prev ? { current: s.prev, prev: null } : s)
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className="game-page">
+      <header className="game-header">
+        <div className="logo" aria-label="Bluedot 2048">
+          <span className="logo-brand">bluedot</span>
+          <span className="logo-title">2048</span>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
+
+        <div className="score-group">
+          <div className="score-box score-box--filled">
+            <span className="score-label">SCORE</span>
+            <span className="score-value">{game.score}</span>
+          </div>
+          <div className="score-box score-box--outlined">
+            <span className="score-label">BEST</span>
+            <span className="score-value">{game.best}</span>
+          </div>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+
+        <button className="btn-new-game" onClick={handleNewGame}>New Game</button>
+      </header>
+
+      <main className="game-main">
+        <div
+          className="board"
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+          aria-label="2048 game board"
         >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          {game.grid.flat().map((value, i) => (
+            <div
+              key={i}
+              className="tile"
+              data-value={value > 0 ? String(value) : 'empty'}
+            >
+              {value > 0 ? value : ''}
+            </div>
+          ))}
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        {game.over && (
+          <div className="game-overlay">
+            <p className="overlay-title">Game Over</p>
+            <button className="btn-overlay" onClick={handleNewGame}>Try Again</button>
+          </div>
+        )}
+      </main>
+
+      <footer className="game-footer">
+        <div className="undo-wrapper">
+          <button
+            className="btn-undo"
+            onClick={handleUndo}
+            disabled={!canUndo}
+            aria-label="Undo last move"
+          >
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path
+                d="M6 13C7 9 11 6 16 6C22 6 27 10.5 27 16.5C27 22.5 22 27 16 27C11 27 7 24 6 20"
+                stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" fill="none"
+              />
+              <path
+                d="M6 7V14H13"
+                stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"
+              />
+            </svg>
+          </button>
+        </div>
+        <p className="copyright">© 2026 Bluedot. All rights reserved.</p>
+      </footer>
+    </div>
   )
 }
 

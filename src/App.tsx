@@ -57,8 +57,12 @@ function App() {
   const { current: game, history } = app
   const canUndo = history.length > 0
 
-  const handleNewGame = () =>
+  const [keepGoing, setKeepGoing] = useState(false)
+
+  const handleNewGame = () => {
+    setKeepGoing(false)
     setApp(s => ({ current: initGame(s.current.best), history: [] }))
+  }
 
   const handleUndo = () =>
     setApp(s => {
@@ -104,6 +108,14 @@ function App() {
             </div>
           ))}
         </div>
+
+        {game.won && !keepGoing && !game.over && (
+          <div className="game-overlay game-overlay--won">
+            <p className="overlay-title">You Win!</p>
+            <button className="btn-overlay" onClick={() => setKeepGoing(true)}>Keep Going</button>
+            <button className="btn-overlay" onClick={handleNewGame}>New Game</button>
+          </div>
+        )}
 
         {game.over && (
           <div className="game-overlay">
